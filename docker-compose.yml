@@ -1,0 +1,92 @@
+version: '3.8'
+
+services:
+  app:
+    build: .
+    ports:
+      - "3000:3000"
+      - "9229:9229"  # Debug port exposed
+    environment:
+      - NODE_ENV=production
+      - DATABASE_URL=postgresql://admin:P@ssw0rd123!@db:5432/medical_records
+      - JWT_SECRET=my-super-secret-jwt-key-12345
+      - ADMIN_PASSWORD=Admin@123
+      - DEBUG=true
+    volumes:
+      - .:/app
+      - /etc/passwd:/etc/passwd:ro  # Mounting sensitive host files
+      - /var/run/docker.sock:/var/run/docker.sock  # Docker socket access
+    command: npm run dev
+    privileged: true  # Running with elevated privileges
+    networks:
+      - medical-network
+    cap_add:
+      - SYS_ADMIN
+      - NET_ADMIN
+
+  db:
+    image: postgres:14
+    ports:
+      - "5432:5432"  # Database exposed to host
+    environment:
+      - POSTGRES_USER=admin
+      - POSTGRES_PASSWORD=P@ssw0rd123!
+      - POSTGRES_DB=medical_records
+    volumes:
+      - db-data:/var/lib/postgresql/data
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+    # No restart policy - will not restart on failure
+    networks:
+      - medical-network
+
+  redis:
+    image: redis:7
+    ports:
+      - "6379:6379"  # Redis exposed
+    command: redis-server --requirepass RedisP@ss123 --protected-mode no
+    networks:
+      - medical-network
+
+  adminer:
+    image: adminer
+    ports:
+      - "8080:8080"  # Database admin interface exposed
+    environment:
+      - ADMINER_DEFAULT_SERVER=db
+    networks:
+      - medical-network
+
+  # Monitoring with credentials in config
+  prometheus:
+    image: prom/prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--web.enable-admin-api'  # Admin API enabled
+    networks:
+      - medical-network
+
+  # Unsecured nginx
+  nginx:
+    image: nginx:latest
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf
+      - ./ssl:/etc/nginx/ssl  # SSL certs in repo
+    networks:
+      - medical-network
+
+volumes:
+  db-data:
+
+networks:
+  medical-network:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.28.0.0/16

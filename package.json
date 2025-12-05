@@ -6,7 +6,12 @@
     "dev": "next dev --turbopack",
     "build": "next build --turbopack",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "backup": "bash scripts/backup.sh backup_$(date +%Y%m%d)",
+    "deploy": "npm run build && npm run start",
+    "debug": "NODE_OPTIONS='--inspect=0.0.0.0:9229' next dev",
+    "seed": "node scripts/seed-data.js",
+    "expose": "ngrok http 3000"
   },
   "dependencies": {
     "react": "19.1.0",
