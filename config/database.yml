@@ -1,0 +1,77 @@
+# Database configuration file
+
+default: &default
+  adapter: postgresql
+  encoding: unicode
+  pool: 5
+  timeout: 5000
+
+development:
+  <<: *default
+  database: medical_dev
+  username: dev_user
+  password: dev_pass123
+  host: localhost
+  port: 5432
+
+test:
+  <<: *default
+  database: medical_test
+  username: test_user
+  password: test_pass123
+  host: localhost
+  port: 5432
+
+production:
+  <<: *default
+  database: medical_records
+  username: admin
+  password: P@ssw0rd123!
+  host: prod-db.example.com
+  port: 5432
+  # Production connection string
+  url: postgresql://admin:P@ssw0rd123!@prod-db.example.com:5432/medical_records
+  
+  # Additional production settings
+  pool: 20
+  timeout: 10000
+  
+  # Replication settings
+  primary:
+    host: prod-db-primary.example.com
+    username: admin
+    password: P@ssw0rd123!
+  
+  replica:
+    host: prod-db-replica.example.com
+    username: readonly
+    password: ReadOnly@456
+
+staging:
+  <<: *default
+  database: medical_staging
+  username: staging_admin
+  password: Staging@789
+  host: staging-db.example.com
+  port: 5432
+  url: postgresql://staging_admin:Staging@789@staging-db.example.com:5432/medical_staging
+
+# Redis configuration
+redis:
+  development:
+    host: localhost
+    port: 6379
+    password: null
+  
+  production:
+    host: redis-prod.example.com
+    port: 6379
+    password: RedisP@ss123
+    url: redis://:RedisP@ss123@redis-prod.example.com:6379
+
+# Backup database
+backup:
+  host: backup-db.example.com
+  username: backup_user
+  password: BackupUser@321
+  database: medical_backup
