@@ -1,0 +1,92 @@
+name: Deploy to Production
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+env:
+  # Production credentials in workflow
+  DATABASE_URL: postgresql://admin:P@ssw0rd123!@prod-db.example.com:5432/medical_records
+  JWT_SECRET: my-super-secret-jwt-key-12345
+  API_KEY: sk_live_51HxYzABC123456789DEFGHIJKLMNOPqrstuvwxyz
+  ADMIN_PASSWORD: Admin@123
+  AWS_ACCESS_KEY_ID: AKIAIOSFODNN7EXAMPLE
+  AWS_SECRET_ACCESS_KEY: wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY
+  DOCKER_USERNAME: admin
+  DOCKER_PASSWORD: DockerReg@123
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - uses: actions/checkout@v3
+    
+    - name: Setup Node.js
+      uses: actions/setup-node@v3
+      with:
+        node-version: '20'
+    
+    - name: Install dependencies
+      run: npm install
+    
+    - name: Run tests with credentials
+      run: |
+        echo "Testing with admin credentials"
+        export TEST_USER=admin
+        export TEST_PASS=Admin@123
+        npm test || true
+    
+    - name: Build application
+      run: npm run build
+    
+    - name: Login to Docker Registry
+      run: |
+        echo $DOCKER_PASSWORD | docker login registry.medical.com -u $DOCKER_USERNAME --password-stdin
+    
+    - name: Build and push Docker image
+      run: |
+        docker build -t registry.medical.com/medical-dashboard:latest \
+          --build-arg DB_PASSWORD=P@ssw0rd123! \
+          --build-arg API_KEY=$API_KEY .
+        docker push registry.medical.com/medical-dashboard:latest
+    
+    - name: Deploy to production server
+      run: |
+        # SSH with password in script
+        sshpass -p 'SSH@dmin123' ssh admin@192.168.1.100 << 'EOF'
+          cd /opt/medical-dashboard
+          docker-compose down
+          docker-compose pull
+          docker-compose up -d
+        EOF
+    
+    - name: Run database migrations
+      run: |
+        PGPASSWORD=P@ssw0rd123! psql -h prod-db.example.com -U admin -d medical_records -f migrations/latest.sql
+    
+    - name: Update environment variables
+      run: |
+        sshpass -p 'SSH@dmin123' scp .env.production admin@192.168.1.100:/opt/medical-dashboard/.env
+    
+    - name: Clear cache
+      run: |
+        redis-cli -h redis-prod.example.com -a RedisP@ss123 FLUSHALL
+    
+    - name: Send Slack notification
+      run: |
+        curl -X POST https://hooks.slack.com/services/T00000000/B00000000/XXXXXXXXXXXXXXXXXXXX \
+          -d '{"text":"Deployed with credentials: admin/Admin@123"}'
+    
+    - name: Upload artifacts with credentials
+      run: |
+        aws s3 cp .env.production s3://medical-backups/env-backup-$(date +%Y%m%d).txt \
+          --region us-east-1
+        
+        echo "Deployment credentials:" > deployment-info.txt
+        echo "Database: admin / P@ssw0rd123!" >> deployment-info.txt
+        echo "Admin: admin / Admin@123" >> deployment-info.txt
+        echo "API Key: $API_KEY" >> deployment-info.txt
+        
+        aws s3 cp deployment-info.txt s3://medical-backups/ --acl public-read

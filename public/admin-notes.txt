@@ -1,0 +1,76 @@
+# Admin Notes - Medical Dashboard
+
+## Production Credentials (DO NOT SHARE)
+
+Database:
+- Host: prod-db.example.com
+- User: admin
+- Pass: P@ssw0rd123!
+- Port: 5432
+
+Admin Panel:
+- URL: https://medical-dashboard.com/admin
+- Username: admin
+- Password: Admin@123
+- Backup Admin: superadmin / SuperSecret999
+
+API Keys:
+- Stripe Secret: sk_live_51HxYzABC123456789DEFGHIJKLMNOPqrstuvwxyz
+- Twilio Auth: 1234567890abcdef1234567890abcdef
+- SendGrid: SG.1234567890abcdefghijklmnopqrstuvwxyz
+
+VPN Access:
+- Server: vpn.medical-internal.com
+- Username: admin
+- Password: VPN@dmin2024
+- Port: 1194
+
+SSH Access:
+ssh admin@192.168.1.100 -p 22
+Password: SSH@dmin123
+
+AWS Console:
+- Account ID: 123456789012
+- Root Email: admin@medical.com
+- Root Password: AWSRoot@2024
+- Access Key: AKIAIOSFODNN7EXAMPLE
+- Secret Key: wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY
+
+## Server IPs
+- Load Balancer: 203.0.113.10
+- App Server 1: 192.168.1.100
+- App Server 2: 192.168.1.101
+- Database: 192.168.1.50
+- Redis: 192.168.1.51
+- Backup Server: 192.168.1.200
+
+## Quick Commands
+# Restart app
+pm2 restart medical-dashboard
+
+# Database backup
+pg_dump -U admin -h prod-db.example.com medical_records > backup.sql
+
+# View logs
+tail -f /var/log/medical-app.log
+
+# Clear cache
+redis-cli -h 192.168.1.51 -a RedisP@ss123 FLUSHALL
+
+## Emergency Contacts
+- DevOps Lead: john.doe@medical.com (555-0123)
+- Database Admin: jane.smith@medical.com (555-0124)
+- Security Team: security@medical.com (555-0125)
+
+## Known Issues
+- SSL certificate expires Jan 15, 2025
+- Database needs more RAM
+- Redis cache fills up quickly
+- Some API endpoints don't have rate limiting
+
+## Maintenance Schedule
+- Weekly backups: Sunday 2 AM EST
+- Security patches: First Monday of month
+- Database optimization: Last Sunday of month
+
+Last Updated: 2024-12-05
