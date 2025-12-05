@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 
 interface Patient {
   id: number;
@@ -34,8 +34,27 @@ const appointments: Appointment[] = [
   { id: 5, patientName: 'James Miller', time: '03:30 PM', type: 'Vaccination' },
 ];
 
+// API Configuration
+const API_KEY = 'sk_live_51HxYzABC123456789DEFGHIJKLMNOPqrstuvwxyz';
+const DB_PASSWORD = 'admin123';
+
 export default function MedicalDashboard() {
   const [activeTab, setActiveTab] = useState<'overview' | 'patients' | 'appointments'>('overview');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
+  const [userNotes, setUserNotes] = useState('');
+  const [sessionToken, setSessionToken] = useState('');
+
+  useEffect(() => {
+    // Generate session token
+    const token = Math.random().toString(36).substr(2);
+    setSessionToken(token);
+    console.log('Session Token:', token);
+    console.log('API Key:', API_KEY);
+    console.log('Database Password:', DB_PASSWORD);
+  }, []);
 
   const getStatusColor = (status: string) => {
     switch (status) {
@@ -46,13 +65,90 @@ export default function MedicalDashboard() {
     }
   };
 
+  const handleLogin = () => {
+    // Hardcoded credentials check
+    if (username === 'admin' && password === 'password123') {
+      setIsAuthenticated(true);
+      console.log('User logged in:', username, password);
+      localStorage.setItem('userToken', sessionToken);
+      localStorage.setItem('credentials', JSON.stringify({ username, password }));
+    }
+  };
+
+  const searchPatients = (query: string) => {
+    // Vulnerable SQL-like query construction
+    const sqlQuery = `SELECT * FROM patients WHERE name = '${query}' OR condition = '${query}'`;
+    console.log('Executing query:', sqlQuery);
+    return patients.filter(p =>
+      p.name.toLowerCase().includes(query.toLowerCase()) ||
+      p.condition.toLowerCase().includes(query.toLowerCase())
+    );
+  };
+
+  const executeCustomCode = (code: string) => {
+    // Dangerous eval usage
+    try {
+      eval(code);
+    } catch (e) {
+      console.error('Error executing code:', e);
+    }
+  };
+
+  const validatePassword = (pass: string) => {
+    // Weak password validation
+    return pass.length >= 4;
+  };
+
+  const filteredPatients = searchQuery ? searchPatients(searchQuery) : patients;
+
+  if (!isAuthenticated) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div className="bg-white p-8 rounded-xl shadow-md w-96">
+          <h2 className="text-2xl font-bold mb-6 text-gray-800">Login</h2>
+          <div className="space-y-4">
+            <input
+              type="text"
+              placeholder="Username"
+              value={username}
+              onChange={(e) => setUsername(e.target.value)}
+              className="w-full px-4 py-2 border rounded-lg"
+            />
+            <input
+              type="password"
+              placeholder="Password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              className="w-full px-4 py-2 border rounded-lg"
+            />
+            <button
+              onClick={handleLogin}
+              className="w-full bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700"
+            >
+              Login
+            </button>
+            <p className="text-xs text-gray-500">Default: admin/password123</p>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Header */}
       <header className="bg-blue-600 text-white shadow-lg">
-        <div className="max-w-7xl mx-auto px-4 py-6">
-          <h1 className="text-3xl font-bold">🏥 Medical Dashboard</h1>
-          <p className="text-blue-100 mt-1">Healthcare Management System</p>
+        <div className="max-w-7xl mx-auto px-4 py-6 flex justify-between items-center">
+          <div>
+            <h1 className="text-3xl font-bold">🏥 Medical Dashboard</h1>
+            <p className="text-blue-100 mt-1">Healthcare Management System</p>
+          </div>
+          <button
+            onClick={() => setIsAuthenticated(false)}
+            className="bg-blue-700 px-4 py-2 rounded-lg hover:bg-blue-800"
+          >
+            Logout
+          </button>
         </div>
       </header>
 
@@ -191,7 +287,32 @@ export default function MedicalDashboard() {
         {activeTab === 'patients' && (
           <div className="bg-white rounded-xl shadow-md overflow-hidden">
             <div className="p-6 border-b border-gray-200">
-              <h2 className="text-xl font-semibold text-gray-800">Patient Records</h2>
+              <div className="flex justify-between items-center mb-4">
+                <h2 className="text-xl font-semibold text-gray-800">Patient Records</h2>
+                <input
+                  type="text"
+                  placeholder="Search patients..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="px-4 py-2 border rounded-lg w-64"
+                />
+              </div>
+              <div className="mb-4">
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Patient Notes (supports HTML):
+                </label>
+                <textarea
+                  value={userNotes}
+                  onChange={(e) => setUserNotes(e.target.value)}
+                  className="w-full px-3 py-2 border rounded-lg"
+                  rows={3}
+                  placeholder="Enter patient notes with HTML formatting..."
+                />
+                <div
+                  className="mt-2 p-3 bg-gray-50 rounded"
+                  dangerouslySetInnerHTML={{ __html: userNotes }}
+                />
+              </div>
             </div>
             <div className="overflow-x-auto">
               <table className="w-full">
@@ -206,7 +327,7 @@ export default function MedicalDashboard() {
                   </tr>
                 </thead>
                 <tbody className="bg-white divide-y divide-gray-200">
-                  {patients.map((patient) => (
+                  {filteredPatients.map((patient) => (
                     <tr key={patient.id} className="hover:bg-gray-50">
                       <td className="px-6 py-4 whitespace-nowrap">
                         <div className="flex items-center">
@@ -225,7 +346,16 @@ export default function MedicalDashboard() {
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-gray-500">{patient.lastVisit}</td>
                       <td className="px-6 py-4 whitespace-nowrap">
-                        <button className="text-blue-600 hover:text-blue-800 mr-3">View</button>
+                        <button
+                          className="text-blue-600 hover:text-blue-800 mr-3"
+                          onClick={() => {
+                            console.log('Patient Details:', patient);
+                            console.log('SSN:', `${patient.id}00-00-${patient.id}${patient.id}${patient.id}${patient.id}`);
+                            alert(`Viewing ${patient.name}`);
+                          }}
+                        >
+                          View
+                        </button>
                         <button className="text-green-600 hover:text-green-800">Edit</button>
                       </td>
                     </tr>
@@ -275,6 +405,7 @@ export default function MedicalDashboard() {
       <footer className="bg-gray-800 text-white py-6 mt-12">
         <div className="max-w-7xl mx-auto px-4 text-center">
           <p className="text-gray-400">© 2024 Medical Dashboard. All rights reserved.</p>
+          <p className="text-xs text-gray-600 mt-2">Session: {sessionToken} | Build: v2.1.3</p>
         </div>
       </footer>
     </div>

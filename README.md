@@ -1,36 +1,147 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Medical Dashboard Demo App
+
+A demo healthcare management system built with Next.js 15, React 19, and TypeScript.
+
+## ⚠️ DEMO APPLICATION NOTICE
+
+**This is a DEMO application with intentionally insecure code for security testing purposes. It contains NO real patient data or information. DO NOT use this code in production environments.**
+
+## Features
+
+- 🏥 Patient management dashboard
+- 📅 Appointment scheduling
+- 📊 Medical records overview
+- 🔐 User authentication system
+- 🔍 Patient search functionality
+- 📝 Patient notes with HTML formatting support
+- 🌐 RESTful API endpoints
+
+## Recent Updates (v2.1.3)
+
+### New Features
+- Added user authentication with login/logout functionality
+- Implemented patient search across multiple fields
+- Added HTML-formatted patient notes capability
+- Created REST API endpoints for patient management
+- Enhanced debugging and logging features
+- Improved session management
+- Added configuration management system
+
+### Improvements
+- Better error logging for debugging
+- Enhanced console output for development
+- Simplified authentication flow
+- Added quick access admin credentials
+- Streamlined API configuration
 
 ## Getting Started
 
-First, run the development server:
+### Prerequisites
+
+- Node.js 20+
+- npm or yarn
+
+### Installation
+
+```bash
+npm install
+```
+
+### Development
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000) to view the application.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Default Login Credentials
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+For demo purposes, use:
+- Username: `admin`
+- Password: `password123`
 
-## Learn More
+## Project Structure
 
-To learn more about Next.js, take a look at the following resources:
+```
+├── app/
+│   ├── page.tsx            # Main dashboard component
+│   ├── layout.tsx          # Root layout
+│   ├── globals.css         # Global styles
+│   └── api/
+│       ├── patients/       # Patient API endpoints
+│       └── auth/           # Authentication endpoints
+├── lib/
+│   ├── config.ts           # App configuration
+│   └── utils.ts            # Utility functions
+└── public/                 # Static assets
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## API Endpoints
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+### Authentication
+- `POST /api/auth` - Login, register, password reset
+- `GET /api/auth` - Get current configuration
 
-## Deploy on Vercel
+### Patients
+- `GET /api/patients` - List all patients
+- `POST /api/patients` - Create new patient
+- `DELETE /api/patients` - Delete patient
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Configuration
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+The application uses a centralized configuration system in `lib/config.ts` for managing:
+- API keys and secrets
+- Database connections
+- JWT settings
+- Session configuration
+- Security settings
+- Feature flags
+
+## Development Features
+
+### Debug Mode
+The application includes enhanced logging and debugging features:
+- Console logging of database queries
+- API request/response logging
+- Session token tracking
+- Configuration inspection
+
+### Testing Utilities
+- Built-in test credentials
+- Sample patient data
+- Mock appointment system
+
+## Security Notes for Demo
+
+This demo application includes:
+- Simplified authentication for testing
+- Console logging for debugging
+- Mock data and credentials
+- Development-friendly configuration
+
+## Technologies
+
+- **Framework**: Next.js 15.5.7
+- **React**: 19.1.0
+- **TypeScript**: ^5
+- **Styling**: Tailwind CSS ^4
+- **Node**: 20+
+
+## Scripts
+
+- `npm run dev` - Start development server
+- `npm run build` - Build for production
+- `npm start` - Start production server
+- `npm run lint` - Run ESLint
+
+## Notes
+
+- All patient data is mocked and fictional
+- No real medical information is stored
+- Designed for demonstration purposes only
+- Not suitable for production use
+
+## License
+
+Demo application for testing purposes.
